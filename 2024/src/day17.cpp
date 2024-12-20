@@ -3,6 +3,9 @@
 
 #include <fmt/format.h>
 
+#include <queue>
+#include <unordered_set>
+
 using namespace ctre::literals;
 
 constexpr auto reg_pattern = "Register [ABC]: (\\d+)"_ctre;
@@ -11,6 +14,17 @@ static_assert(reg_pattern.match("Register B: 0"));
 
 constexpr auto prog_pattern = "Program: ([0-7,]*)"_ctre;
 static_assert(prog_pattern.match("Program: 3,2,1,4,5,6"));
+
+/*
+bst 4 :: B = A % 8
+bxl 5 :: B = B ^ 5
+cdv 5 :: C = A >> B
+bxc   :: B = B ^ C
+bxl 6 :: B = B ^ 6
+adv 3 :: A = A / 8
+out 5 :: O ~ B % 8
+jnz 0 :: ?   A == 0
+*/
 
 enum opcode : std::uint8_t {
   adv = 0,
@@ -68,7 +82,7 @@ public:
   void div(reg result, inst_t data)
   {
     auto num      = regs_[A];
-    auto den      = utils::pow(2, combo_op(data));
+    auto den      = std::pow(2, combo_op(data));
     regs_[result] = num / den;
   }
 
@@ -119,15 +133,45 @@ public:
 
   std::int64_t lowest_quine()
   {
-    for (auto a = 0;; ++a) {
-      run(a);
+    auto queue   = std::queue<std::int64_t> {};
+    auto visited = std::unordered_set<std::int64_t> {};
+    queue.push(0);
+
+    auto best = std::numeric_limits<std::int64_t>::max();
+
+    while (!queue.empty()) {
+      auto next = queue.front();
+      queue.pop();
+
+      if (auto [_, ins] = visited.insert(next); !ins) {
+        continue;
+      }
+
+      run(next);
+
       if (output_ == program_) {
-        return a;
+        best = std::min(next, best);
+        fmt::print("{}\n", best);
+      } else {
+        if (has_suffix_match()) {
+          queue.push(next * 8);
+        } else if (next % 8 == 0) {
+          for (auto i = 1; i <= 8; ++i) {
+            queue.push(next + i);
+          }
+        }
       }
     }
+
+    return best;
   }
 
 private:
+  bool has_suffix_match() const
+  {
+    return std::equal(output_.rbegin(), output_.rend(), program_.rbegin());
+  }
+
   std::array<std::int64_t, 3> regs_;
   std::array<std::int64_t, 3> initial_regs_;
   std::vector<inst_t>         program_;
@@ -137,6 +181,14 @@ private:
 
 int main()
 {
+  /*
+  Insight: output value at each loop is uniquely determined by A%8, and the
+  number of output values is given by A/8.
+
+  We can therefore break the problem down to some substructure. For each A_0
+  that produces a quine that's a suffix of the entire program, we can use
+  A_0*8+k for 0<=k<8 as a seed to produce an extended quine.
+  */
   auto in = machine(utils::lines());
   in.run();
   fmt::print("{}\n", in.get_output());

@@ -47,3 +47,6 @@ target_link_libraries(2024-day16 utils)
 
 add_executable(2024-day17 src/day17.cpp)
 target_link_libraries(2024-day17 utils)
+
+add_executable(2024-day18 src/day18.cpp)
+target_link_libraries(2024-day18 utils)

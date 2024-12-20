@@ -16,9 +16,9 @@ namespace utils {
 
 struct no_pad { };
 
-template <char C>
+template <auto C>
 struct fill_pad {
-  constexpr static char value = C;
+  constexpr static auto value = C;
 };
 
 template <typename Pad>
@@ -31,7 +31,7 @@ struct is_pad_policy<no_pad> {
   static constexpr bool value = true;
 };
 
-template <char C>
+template <auto C>
 struct is_pad_policy<fill_pad<C>> {
   static constexpr bool value = true;
 };
@@ -168,6 +168,13 @@ public:
   {
   }
 
+  grid(element_t elt, std::size_t w, std::size_t h)
+      : data_(w * h, elt)
+      , width_ {w}
+      , height_ {h}
+  {
+  }
+
   std::generator<point> coords() const
   {
     for (auto x = 0L; x < width_; ++x) {
@@ -274,7 +281,7 @@ struct getter<no_pad, Element> {
   }
 };
 
-template <char C, typename Element>
+template <auto C, typename Element>
 struct getter<fill_pad<C>, Element> {
   static auto at(grid<fill_pad<C>, Element> const& g, point p)
   {

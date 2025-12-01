@@ -19,6 +19,8 @@ These notices must be retained in any copies of any part of this
 documentation and/or software.
  */
 
+#pragma GCC diagnostic ignored "-Wold-style-definition"
+
 #include "md5.h"
 
 /* Constants for MD5Transform routine.
@@ -42,10 +44,10 @@ documentation and/or software.
 #define S44 21
 
 static void MD5Transform PROTO_LIST((UINT4[4], unsigned char[64]));
-static void Encode PROTO_LIST((unsigned char*, UINT4*, unsigned int));
-static void Decode PROTO_LIST((UINT4*, unsigned char*, unsigned int));
-static void MD5_memcpy PROTO_LIST((POINTER, POINTER, unsigned int));
-static void MD5_memset PROTO_LIST((POINTER, int, unsigned int));
+static void Encode       PROTO_LIST((unsigned char*, UINT4*, unsigned int));
+static void Decode       PROTO_LIST((UINT4*, unsigned char*, unsigned int));
+static void MD5_memcpy   PROTO_LIST((POINTER, POINTER, unsigned int));
+static void MD5_memset   PROTO_LIST((POINTER, int, unsigned int));
 
 static unsigned char PADDING[64]
     = {0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

@@ -2,6 +2,7 @@
 #include <utils/utils.h>
 
 #include <fmt/format.h>
+#include <fmt/ranges.h>
 
 #include <queue>
 #include <unordered_set>

@@ -1,6 +1,7 @@
 #include <utils/utils.h>
 
 #include <fmt/format.h>
+#include <fmt/ranges.h>
 
 #include <array>
 #include <queue>

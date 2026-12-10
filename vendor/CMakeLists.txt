@@ -1,1 +1,3 @@
+set(FMT_SYSTEM_HEADERS ON CACHE BOOL "" FORCE)
+set(FMT_MODULE OFF CACHE BOOL "" FORCE)
 add_subdirectory(fmt)

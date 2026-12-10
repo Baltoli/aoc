@@ -170,3 +170,6 @@ tags
 build/
 
 .session-secret
+
+.clangd
+.vscode

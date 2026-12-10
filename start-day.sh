@@ -51,4 +51,4 @@ fi
   echo "target_link_libraries(${year}-day${day} utils)"
 } >> "$cmake_file"
 
-"$EDITOR" "${src_file}" "${input_file}"
+code "${src_file}" "${input_file}"
